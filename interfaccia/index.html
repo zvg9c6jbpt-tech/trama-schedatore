@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trama Schedatore</title>
+<link rel="stylesheet" href="condiviso/fonti.css">
+<link rel="stylesheet" href="condiviso/stile.css">
+<link rel="stylesheet" href="condiviso/contenuto-foglio.css">
+<link rel="stylesheet" href="condiviso/revisione.css">
+</head>
+<body>
+<aside class="dorso">
+  <div class="marca">Trama Schedatore</div>
+  <button type="button" id="inglese" class="lingua no-trad" aria-pressed="false" title="Interface language">English</button>
+  <div class="selettore" id="selettore" hidden>
+    <button type="button" id="sel-archivio" class="sel-btn" aria-haspopup="dialog"><small>Archivio</small><span id="sel-archivio-nome"></span></button>
+    <button type="button" id="sel-fondo" class="sel-btn" aria-haspopup="dialog"><small>Fondo</small><span id="sel-fondo-nome"></span></button>
+  </div>
+  <nav role="tablist" aria-label="Sezioni" aria-orientation="vertical">
+    <button role="tab" data-sez="home" aria-selected="true">Home</button>
+    <button role="tab" data-sez="importa" aria-selected="false">Importa</button>
+    <button role="tab" data-sez="schede" aria-selected="false">Schedatura</button>
+    <button role="tab" data-sez="recap" aria-selected="false">Recap<span class="conta" id="c-recap" hidden></span></button>
+    <button role="tab" data-sez="qualita" aria-selected="false">Qualità<span class="conta" id="c-qualita" hidden></span></button>
+    <button role="tab" data-sez="gestione" aria-selected="false">Gestione</button>
+  </nav>
+</aside>
+<div id="messaggio" role="status" aria-live="polite"></div>
+<main>
+  <section id="sez-home">
+    <div class="intesta"><h2>Home</h2></div>
+    <div id="h-pagina"><p class="sotto">Un momento…</p></div>
+  </section>
+
+  <section id="sez-importa" hidden>
+    <ol class="passi" aria-label="Passi dell'importazione">
+      <li data-passo="1" class="attivo"><b>1</b> Foglio</li>
+      <li data-passo="2"><b>2</b> Revisione</li>
+      <li data-passo="3"><b>3</b> Importa</li>
+    </ol>
+    <div class="pannello" id="p-foglio">
+      <h2>Importa un foglio</h2>
+      <p class="sotto">Un foglio Excel nel modello a 28 colonne. Ogni scheda conserva il testo di prima.</p>
+      <div class="scelta">
+        <input id="file" type="file" accept=".xlsx" hidden>
+        <button id="scegli">Scegli il foglio</button>
+        <span class="sotto">File .xlsx. Prima di importare vedi dove va ogni scheda.</span>
+      </div>
+      <h3 class="sottotitolo">Esporta il fondo</h3>
+      <p class="sotto">Le schede di «<span id="esp-fondo-nome"></span>» nello stesso modello a 28 colonne: si possono importare di nuovo.</p>
+      <div class="scelta">
+        <button id="esporta-fondo-xlsx" type="button">Excel (.xlsx)</button>
+        <button id="esporta-fondo-csv" type="button" class="secondario">csv</button>
+      </div>
+    </div>
+    <div class="pannello" id="p-revisione" hidden></div>
+  </section>
+
+  <section id="sez-qualita" hidden>
+    <div class="intesta"><h2>Qualità</h2><span id="q-riassunto" class="sotto"></span><button id="q-aggiorna" class="secondario">Aggiorna</button></div>
+    <div id="q-esito"></div>
+    <h3 class="sottotitolo">Grafie divergenti</h3>
+    <p class="nota">Forme diverse dello stesso nome: candidate a essere la stessa persona o lo stesso luogo scritti due volte. Vanno uniformate nelle schede.</p>
+    <div id="q-grafie"></div>
+  </section>
+
+  <section id="sez-schede" hidden>
+    <div class="banco">
+      <div class="elenco">
+        <div class="strumenti">
+          <input id="s-cerca" type="search" placeholder="Cerca in titolo, regesto, persone" aria-label="Cerca">
+          <span id="s-filtro" class="filtro" hidden></span>
+          <button id="s-nuovo-fascicolo" type="button" class="grande">+ Nuovo fascicolo</button>
+          <span class="menu-altro menu-nuova">
+            <button id="s-nuova" type="button" class="secondario" aria-haspopup="menu" aria-expanded="false" aria-controls="s-nuova-menu">Altre schede nuove ▾</button>
+            <div id="s-nuova-menu" class="menu-lista menu-giu" role="menu" hidden>
+              <label id="s-nuova-fondo-riga" class="menu-fondo" hidden>Fondo <select id="s-nuova-fondo" aria-label="Fondo della scheda nuova"></select></label>
+              <button type="button" role="menuitem" class="voce-nuova" data-modo="vuota"><b>Scheda vuota</b><small id="s-nuova-vuota">nel fondo, senza busta né numero</small></button>
+              <button type="button" role="menuitem" class="voce-nuova" data-modo="seguente"><b>Fascicolo seguente</b><small id="s-nuova-seguente">leggo i numeri…</small></button>
+              <button type="button" role="menuitem" class="voce-nuova" data-modo="nuova-busta"><b>Nuova busta</b><small id="s-nuova-busta">leggo i numeri…</small></button>
+            </div>
+          </span>
+        </div>
+        <div class="barra-elenco"><span id="s-filtri" class="filtri-elenco" role="group" aria-label="Quali schede"></span><label class="tutte"><input type="checkbox" id="s-tutte"> Seleziona tutte</label></div>
+        <div id="s-selezione" class="selezione-multipla" hidden><b id="s-selezione-n"></b> <button type="button" class="secondario" disabled>Sposta</button> <button type="button" class="secondario" disabled>Elimina</button> <span class="sotto" id="s-selezione-frase"></span></div>
+        <div id="s-elenco" class="lista" tabindex="-1"></div>
+        <div id="s-conto" class="conto"></div>
+      </div>
+      <form id="s-form" class="scheda" hidden></form>
+      <p id="s-vuota" class="vuota-scheda">Scegli una scheda dall'elenco. <span class="tasti"><kbd>J</kbd> <kbd>K</kbd> per scorrere, <kbd>⌘S</kbd> per salvare.</span></p>
+    </div>
+  </section>
+
+  <section id="sez-recap" hidden>
+    <div class="intesta"><h2>Recap</h2><span class="sotto">Chi e dove compare nelle schede, e in quante.</span></div>
+    <div class="rc-barra">
+      <div id="rc-tipo" class="gruppo-opzioni"></div>
+      <div id="rc-interruttore" class="gruppo-opzioni" hidden></div>
+      <div id="rc-fuori" class="gruppo-opzioni" hidden></div>
+    </div>
+    <p id="rc-riepilogo" class="sotto"></p>
+    <div class="rc-corpo">
+      <div class="rc-sinistra">
+        <div class="riga"><input id="rc-cerca" type="search" placeholder="Cerca un nome…" aria-label="Cerca un nome"><div id="rc-ordine" class="gruppo-opzioni"></div></div>
+        <div id="rc-conto" class="conto"></div>
+        <div id="rc-lista"></div>
+        <div id="rc-pagine" class="rc-pagine"></div>
+        <p id="rc-doppioni" class="sotto"></p>
+      </div>
+      <aside id="rc-nome" class="rc-nome" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section id="sez-gestione" hidden>
+    <div class="intesta"><h2>Gestione</h2><button id="g-backup">Fai un backup ora</button></div>
+    <h3 class="sottotitolo">Backup</h3>
+    <div id="g-esito"></div>
+    <h3 class="sottotitolo">Importazioni</h3>
+    <div id="g-importazioni"></div>
+    <h3 class="sottotitolo">Zona delicata</h3>
+    <p class="sotto">Toglie tutti i fondi, le schede, le importazioni e le persone. Restano le impostazioni. Prima si salva una copia nella cartella «sicurezza».</p>
+    <p><button id="g-svuota" class="pericolo">Svuota il database…</button></p>
+  </section>
+</main>
+<dialog id="sel-pannello" aria-labelledby="sel-titolo">
+  <div class="sel-testa"><h2 id="sel-titolo">Archivio e fondo</h2><button type="button" id="sel-chiudi" class="secondario">Chiudi</button></div>
+  <div class="sel-colonne">
+    <div class="sel-col"><h3>Archivi</h3><div id="sel-archivi"></div><button type="button" id="sel-nuovo-archivio" class="secondario">Nuovo archivio…</button> <button type="button" id="sel-elimina-archivio" class="pericolo">Elimina questo archivio…</button></div>
+    <div class="sel-col"><h3>Fondi</h3><input id="sel-cerca" type="search" placeholder="Cerca un fondo" aria-label="Cerca un fondo" hidden><div id="sel-fondi"></div><button type="button" id="sel-nuovo-fondo" class="secondario">Nuovo fondo…</button></div>
+  </div>
+</dialog>
+<dialog id="sel-nuovo-finestra" aria-labelledby="sel-nuovo-titolo"></dialog>
+<script src="condiviso/revisione-stato.js"></script>
+<script src="condiviso/revisione-lettura.js"></script>
+<script src="condiviso/revisione-gruppi.js"></script>
+<script src="condiviso/contenuto-foglio.js"></script>
+<script src="condiviso/revisione.js"></script>
+<script src="struttura-logica.js"></script>
+<script src="home-logica.js"></script>
+<script src="elenco-logica.js"></script>
+<script src="colori-logica.js"></script>
+<script src="pillole-logica.js"></script>
+<script src="recap-logica.js"></script>
+<script src="scheda-logica.js"></script>
+<script src="pillole.js"></script>
+<script src="scheda.js"></script>
+<script src="selettore.js"></script>
+<script src="recap.js"></script>
+<script src="home.js"></script>
+<script src="condiviso/traduci.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
